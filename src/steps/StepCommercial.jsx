@@ -1,6 +1,6 @@
 // src/steps/StepCommercial.jsx
 import React, { useState } from 'react';
-import { Send, CheckCircle } from 'lucide-react';
+import { Send, CheckCircle, User, Phone, Mail } from 'lucide-react';
 import lrsLogo from '../assets/lrslogo.png';
 
 const CLEANING_TYPES = [
@@ -16,8 +16,11 @@ const inputBase = 'w-full bg-white border-2 border-sky-mid rounded-2xl px-4 py-3
 const inputErr  = 'w-full bg-white border-2 border-error rounded-2xl px-4 py-3.5 text-navy font-semibold text-sm outline-none placeholder:text-navy/25';
 const errMsg    = 'text-error text-[10px] font-black uppercase tracking-wide mt-1 animate-shake';
 
-const StepCommercial = ({ contact, onSuccess }) => {
-  const [form, setForm]         = useState({ businessName: '', buildingType: '', address: '', postcode: '', cleaningTypes: [] });
+const StepCommercial = ({ onSuccess }) => {
+  const [form, setForm]         = useState({
+    businessName: '', buildingType: '', address: '', postcode: '', cleaningTypes: [],
+    name: '', phone: '+44 ', email: '',
+  });
   const [errors, setErrors]     = useState({});
   const [shakeKey, setShakeKey] = useState(0);
   const [sending, setSending]   = useState(false);
@@ -39,6 +42,10 @@ const StepCommercial = ({ contact, onSuccess }) => {
     if (form.cleaningTypes.length === 0) e.cleaningTypes = 'Please select at least one cleaning type';
     if (!form.address.trim())            e.address       = 'Address is required';
     if (!form.postcode.trim())           e.postcode      = 'Postcode is required';
+    if (!form.name.trim())               e.name          = 'Your name is required';
+    const digits = form.phone.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 12) e.phone = 'Phone number must be 10–12 digits';
+    if (!form.email.trim() || !form.email.includes('@')) e.email = 'Valid email is required';
     if (Object.keys(e).length > 0) { setErrors(e); setShakeKey(k => k + 1); return; }
 
     setSending(true);
@@ -46,35 +53,21 @@ const StepCommercial = ({ contact, onSuccess }) => {
     const htmlContent = `
       <h2 style="color:#002664;font-size:15px;margin:0 0 16px;font-weight:800;">Commercial Enquiry Details</h2>
       <table style="width:100%;border-collapse:collapse;">
-        <tr>
-          <td style="padding:7px 0;color:#64748b;font-size:13px;width:150px;">Name</td>
-          <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${contact.name}</td>
-        </tr>
-        <tr>
-          <td style="padding:7px 0;color:#64748b;font-size:13px;">Phone</td>
-          <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${contact.phone}</td>
-        </tr>
-        <tr>
-          <td style="padding:7px 0;color:#64748b;font-size:13px;">Email</td>
-          <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${contact.email}</td>
-        </tr>
+        <tr><td style="padding:7px 0;color:#64748b;font-size:13px;width:150px;">Name</td>
+            <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.name}</td></tr>
+        <tr><td style="padding:7px 0;color:#64748b;font-size:13px;">Phone</td>
+            <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.phone}</td></tr>
+        <tr><td style="padding:7px 0;color:#64748b;font-size:13px;">Email</td>
+            <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.email}</td></tr>
         <tr><td colspan="2" style="padding:12px 0 4px;"><hr style="border:none;border-top:1px solid #e0f2fe;" /></td></tr>
-        <tr>
-          <td style="padding:7px 0;color:#64748b;font-size:13px;">Business Name</td>
-          <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.businessName}</td>
-        </tr>
-        <tr>
-          <td style="padding:7px 0;color:#64748b;font-size:13px;">Building Type</td>
-          <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.buildingType}</td>
-        </tr>
-        <tr>
-          <td style="padding:7px 0;color:#64748b;font-size:13px;">Address</td>
-          <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.address}, ${form.postcode}</td>
-        </tr>
-        <tr>
-          <td style="padding:7px 0;color:#64748b;font-size:13px;vertical-align:top;">Cleaning Needs</td>
-          <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.cleaningTypes.join(', ')}</td>
-        </tr>
+        <tr><td style="padding:7px 0;color:#64748b;font-size:13px;">Business Name</td>
+            <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.businessName}</td></tr>
+        <tr><td style="padding:7px 0;color:#64748b;font-size:13px;">Building Type</td>
+            <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.buildingType}</td></tr>
+        <tr><td style="padding:7px 0;color:#64748b;font-size:13px;">Address</td>
+            <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.address}, ${form.postcode}</td></tr>
+        <tr><td style="padding:7px 0;color:#64748b;font-size:13px;vertical-align:top;">Cleaning Needs</td>
+            <td style="padding:7px 0;color:#002664;font-weight:bold;font-size:13px;">${form.cleaningTypes.join(', ')}</td></tr>
       </table>
       <div style="margin-top:20px;padding:14px 16px;background:#eff6ff;border-radius:10px;border-left:4px solid #002664;">
         <p style="margin:0;color:#002664;font-size:12px;font-weight:700;">
@@ -84,15 +77,14 @@ const StepCommercial = ({ contact, onSuccess }) => {
     `;
 
     try {
-      // ✅ Uses our Resend serverless function — same as residential
       await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type:        'booking',
-          name:        contact.name,
-          phone:       contact.phone,
-          email:       contact.email,
+          name:        form.name,
+          phone:       form.phone,
+          email:       form.email,
           category:    'commercial',
           htmlContent,
         }),
@@ -138,7 +130,7 @@ const StepCommercial = ({ contact, onSuccess }) => {
         Commercial Property Details
       </h2>
       <p className="animate-drop-in delay-1 text-sm font-medium text-navy/40 mb-1">
-        Please provide details about your commercial property so we can give you an accurate quote.
+        Tell us about your property and we'll be in touch with a tailored quote.
       </p>
       <div className="animate-drop-in delay-1 w-10 h-[3px] bg-sky rounded-full mb-6" />
 
@@ -198,6 +190,43 @@ const StepCommercial = ({ contact, onSuccess }) => {
             className={`${errors.postcode ? inputErr : inputBase} uppercase`}
             value={form.postcode} onChange={e => set('postcode', e.target.value.toUpperCase())} />
           {errors.postcode && <p key={`pc-${shakeKey}`} className={errMsg}>{errors.postcode}</p>}
+        </div>
+
+        {/* ── Contact Details ──────────────────────────────────────────────── */}
+        <div className="animate-drop-in delay-6 pt-2">
+          <p className="text-[11px] font-black uppercase tracking-widest text-navy/40 mb-3">Your contact details</p>
+
+          <div className="flex flex-col gap-4">
+            <div>
+              <div className="relative">
+                <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-navy/30 pointer-events-none" />
+                <input type="text" placeholder="Full Name*"
+                  className={`${errors.name ? inputErr : inputBase} pl-10`}
+                  value={form.name} onChange={e => set('name', e.target.value)} />
+              </div>
+              {errors.name && <p key={`nm-${shakeKey}`} className={errMsg}>{errors.name}</p>}
+            </div>
+
+            <div>
+              <div className="relative">
+                <Phone size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-navy/30 pointer-events-none" />
+                <input type="tel" placeholder="Phone Number*"
+                  className={`${errors.phone ? inputErr : inputBase} pl-10`}
+                  value={form.phone} onChange={e => set('phone', e.target.value)} />
+              </div>
+              {errors.phone && <p key={`ph-${shakeKey}`} className={errMsg}>{errors.phone}</p>}
+            </div>
+
+            <div>
+              <div className="relative">
+                <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-navy/30 pointer-events-none" />
+                <input type="email" placeholder="Email Address*"
+                  className={`${errors.email ? inputErr : inputBase} pl-10`}
+                  value={form.email} onChange={e => set('email', e.target.value)} />
+              </div>
+              {errors.email && <p key={`em-${shakeKey}`} className={errMsg}>{errors.email}</p>}
+            </div>
+          </div>
         </div>
 
         <button disabled={sending} onClick={handleSubmit}

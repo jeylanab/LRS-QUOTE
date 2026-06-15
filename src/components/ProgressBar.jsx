@@ -1,7 +1,7 @@
 // src/components/ProgressBar.jsx
 import React from 'react';
 
-const STAGE_LABELS = ['Your Details', 'Property', 'Windows', 'Extras', 'Your Quote'];
+const STAGE_LABELS = ['Property', 'Windows', 'Extras', 'Quote & Book'];
 
 const ProgressBar = ({ currentStage, totalStages = 5 }) => {
   const pct = Math.min(((currentStage) / totalStages) * 100, 100);
