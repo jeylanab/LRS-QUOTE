@@ -1,9 +1,6 @@
 // src/utils/sendEmail.js
 
-/**
- * sendBookingEmail — fired on "Book Now"
- * Sends full quote breakdown to Liam
- */
+import { trackLead } from './pixel';
 export const sendBookingEmail = async ({
   contact,
   propertyType,
@@ -80,7 +77,7 @@ export const sendBookingEmail = async ({
   `;
 
   try {
-    await fetch('/api/send-email', {
+    const res = await fetch('/api/send-email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -92,6 +89,7 @@ export const sendBookingEmail = async ({
         htmlContent,
       }),
     });
+    if (res.ok) trackLead();
   } catch (err) {
     console.error('Booking email failed:', err);
   }

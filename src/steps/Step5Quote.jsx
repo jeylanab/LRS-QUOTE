@@ -106,8 +106,8 @@ const Step5Quote = ({ formData, selectedExtras, onSuccess, onNotInterested }) =>
       await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'booking',
+body: JSON.stringify({
+  type: 'not-interested',
           name: contact.name || 'Unknown',
           phone: contact.phone || '—',
           email: contact.email || '—',

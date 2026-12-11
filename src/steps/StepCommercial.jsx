@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle, User, Phone, Mail } from 'lucide-react';
 import lrsLogo from '../assets/lrslogo.png';
+import { trackLead } from '../utils/pixel';
 
 const CLEANING_TYPES = [
   'Regular window cleaning',
@@ -77,7 +78,7 @@ const StepCommercial = ({ onSuccess }) => {
     `;
 
     try {
-      await fetch('/api/send-email', {
+      const res = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -89,6 +90,7 @@ const StepCommercial = ({ onSuccess }) => {
           htmlContent,
         }),
       });
+      if (res.ok) trackLead();
     } catch (err) {
       console.error('Commercial email error:', err);
     } finally {
